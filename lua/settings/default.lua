@@ -48,6 +48,7 @@ return {
     { import = 'plugins.theme' },
     { import = 'kickstart.plugins.gitsigns' },
     { import = 'plugins.lsp' },
+    { import = 'plugins.herdr' },
     -- {
     --     'neoclide/coc.nvim',
     --     branch = 'release',
