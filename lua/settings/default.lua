@@ -82,6 +82,12 @@ return {
             bigfile = { enabled = true },
             dashboard = { enabled = false },
             explorer = { enabled = true },
+            -- markdown 內的圖片與 mermaid（mermaid 需要 mmdc）。
+            -- formats 清空：直接開圖檔仍交給 image.nvim，避免兩邊搶同一個 buffer。
+            image = {
+                enabled = true,
+                formats = {},
+            },
             indent = { enabled = true },
             input = { enabled = true },
             notifier = {
@@ -277,6 +283,11 @@ return {
             }
         },
         init = function()
+            -- herdr 會把 TERM_PROGRAM 設成 herdr，snacks.image 不認得就停用畫圖。
+            -- herdr 會把 kitty graphics 轉給外層的 ghostty，所以讓 snacks 當作 ghostty。
+            if vim.env.TERM_PROGRAM == "herdr" and vim.env.SNACKS_GHOSTTY == nil then
+                vim.env.SNACKS_GHOSTTY = "true"
+            end
             vim.api.nvim_create_autocmd("User", {
                 pattern = "VeryLazy",
                 callback = function()
@@ -723,15 +734,15 @@ return {
                 { noremap = true, silent = true })
         end
     },
-    -- {
-    --     'MeanderingProgrammer/render-markdown.nvim',
-    --     dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.nvim' }, -- if you use the mini.nvim suite
-    --     -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.icons' }, -- if you use standalone mini plugins
-    --     -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- if you prefer nvim-web-devicons
-    --     ---@module 'render-markdown'
-    --     ---@type render.md.UserConfig
-    --     opts = {},
-    -- },
+    {
+        -- 在 buffer 內排版 markdown（標題、表格、程式碼區塊），不用開瀏覽器。
+        'MeanderingProgrammer/render-markdown.nvim',
+        dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
+        ft = { 'markdown' },
+        ---@module 'render-markdown'
+        ---@type render.md.UserConfig
+        opts = {},
+    },
 
     -- ↓↓↓ 以下這段 iamcco/markdown-preview.nvim 已停用（2026-09-01）↓↓↓
     -- 停用理由：upstream 最後一次更新是 2024-07，
@@ -888,6 +899,10 @@ return {
             -- 代價：離開圖片所在的 pane，圖就消失，切回來才重畫。
             editor_only_render_when_focused = true,
             integrations = {
+                -- markdown 內的圖片改由 snacks.image 處理（它也能畫 mermaid）
+                markdown = {
+                    enabled = false,
+                },
                 -- html = {
                 --    enabled = true
                 -- },
