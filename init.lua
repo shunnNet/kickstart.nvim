@@ -17,4 +17,5 @@ if vim.g.vscode then
     require('lazy').setup(require('settings.vscode'))
 else
     require('lazy').setup(require('settings.default'))
+    require('settings.lsp-idle')
 end
